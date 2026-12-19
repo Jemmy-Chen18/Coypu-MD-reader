@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="theme-system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoypuMD Reader</title>
+  <link rel="stylesheet" href="coypumd://bundle/vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="coypumd://bundle/reader.css" />
+</head>
+<body class="theme-system font-sans mode-paged">
+  <main id="reader-root" class="reader-root" aria-live="polite"></main>
+
+  <!-- Apple Preview-style Single-Page / Whole-Page Navigation Bar -->
+  <nav id="single-page-bar" class="single-page-bar hidden" aria-label="整页翻页导航">
+    <button id="sp-prev" class="sp-btn" title="上一页 (←)">‹ 上一页</button>
+    <span id="sp-indicator" class="sp-indicator">第 1 / 1 页</span>
+    <button id="sp-next" class="sp-btn" title="下一页 (→)">下一页 ›</button>
+    <span class="sp-divider"></span>
+    <button id="sp-fit-toggle" class="sp-btn sp-fit-btn" title="切换自动缩放适应整页 / 100% 原比例">适应整页</button>
+  </nav>
+
+  <!-- Floating Apple Books-style Selection & Highlight Popover -->
+  <div id="selection-popover" class="floating-popover hidden" role="dialog" aria-label="划词高亮与批注">
+    <div class="popover-row">
+      <div class="color-dots" id="sel-color-dots">
+        <button class="color-dot" data-color="yellow" title="暖黄高亮"></button>
+        <button class="color-dot" data-color="green" title="翠绿高亮"></button>
+        <button class="color-dot" data-color="blue" title="晴蓝高亮"></button>
+        <button class="color-dot" data-color="pink" title="樱粉高亮"></button>
+        <button class="color-dot" data-color="purple" title="淡紫高亮"></button>
+      </div>
+      <div class="popover-divider"></div>
+      <button id="sel-note-btn" class="popover-action-btn" title="添加文字批注">批注</button>
+      <button id="sel-copy-btn" class="popover-action-btn" title="复制选中文字">复制</button>
+    </div>
+    <div id="sel-note-composer" class="popover-composer hidden">
+      <textarea id="sel-note-input" rows="3" placeholder="写下你的批注想法... (⌘↩ 保存)"></textarea>
+      <div class="composer-actions">
+        <button id="sel-note-cancel" class="btn-subtle">取消</button>
+        <button id="sel-note-save" class="btn-primary">保存批注</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Existing Annotation Inspector Popover -->
+  <div id="annotation-popover" class="floating-popover hidden" role="dialog" aria-label="编辑批注">
+    <div class="popover-row">
+      <div class="color-dots" id="ann-color-dots">
+        <button class="color-dot" data-color="yellow" title="暖黄"></button>
+        <button class="color-dot" data-color="green" title="翠绿"></button>
+        <button class="color-dot" data-color="blue" title="晴蓝"></button>
+        <button class="color-dot" data-color="pink" title="樱粉"></button>
+        <button class="color-dot" data-color="purple" title="淡紫"></button>
+      </div>
+      <div class="popover-divider"></div>
+      <button id="ann-delete-btn" class="popover-action-btn danger" title="删除此条高亮与批注">删除</button>
+    </div>
+    <div class="popover-composer">
+      <textarea id="ann-note-input" rows="3" placeholder="添加或修改批注... (⌘↩ 保存)"></textarea>
+      <div class="composer-actions">
+        <button id="ann-close-btn" class="btn-subtle">关闭</button>
+        <button id="ann-save-btn" class="btn-primary">更新批注</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apple Preview-style Image Lightbox -->
+  <div id="image-lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-toolbar">
+      <div class="lightbox-meta">
+        <span id="lb-page-pill" class="lb-pill">第 1 页</span>
+        <span id="lb-caption" class="lb-caption"></span>
+        <span id="lb-dimensions" class="lb-dim"></span>
+      </div>
+      <div class="lightbox-controls">
+        <button id="lb-zoom-out" class="lb-btn" title="缩小">−</button>
+        <span id="lb-zoom-label" class="lb-zoom-label">100%</span>
+        <button id="lb-zoom-in" class="lb-btn" title="放大">+</button>
+        <button id="lb-zoom-reset" class="lb-btn" title="适应窗口">适应</button>
+        <button id="lb-reveal" class="lb-btn" title="在访达中显示">访达</button>
+        <button id="lb-close" class="lb-btn lb-close" title="关闭 (Esc)">✕</button>
+      </div>
+    </div>
+    <div id="lb-stage" class="lightbox-stage">
+      <img id="lb-image" alt="" />
+    </div>
+  </div>
+
+  <script src="coypumd://bundle/vendor/markdown-it.min.js"></script>
+  <script src="coypumd://bundle/vendor/katex/katex.min.js"></script>
+  <script src="coypumd://bundle/vendor/katex/contrib/mhchem.min.js"></script>
+  <script src="coypumd://bundle/vendor/highlight.min.js"></script>
+  <script src="coypumd://bundle/reader.js"></script>
+</body>
+</html>

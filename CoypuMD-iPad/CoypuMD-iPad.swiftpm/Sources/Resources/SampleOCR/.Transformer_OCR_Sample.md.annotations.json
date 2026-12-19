@@ -1,0 +1,43 @@
+{
+  "annotations" : [
+    {
+      "blockLine" : 8,
+      "color" : "yellow",
+      "createdAt" : "2026-12-18T16:30:00Z",
+      "id" : "sample-ann-01",
+      "note" : "核心突破点：完全移除 RNN 的顺序依赖，实现高度并行训练。",
+      "page" : 1,
+      "prefix" : "一种全新的极简网络架构——",
+      "quote" : "Transformer，完全基于注意力机制（Attention Mechanism），彻底摒弃了循环与卷积结构",
+      "suffix" : "。",
+      "updatedAt" : "2026-12-18T16:30:00Z"
+    },
+    {
+      "blockLine" : 36,
+      "color" : "blue",
+      "createdAt" : "2026-12-18T16:32:00Z",
+      "id" : "sample-ann-02",
+      "note" : "缩放因子 1/sqrt(d_k) 是稳定深层梯度传播的关键，面试与论文精读常考点。",
+      "page" : 2,
+      "prefix" : "我们在点积结果上除以缩放因子 ",
+      "quote" : "以防止维度较大时 Softmax 函数进入梯度极小的饱和区",
+      "suffix" : "：",
+      "updatedAt" : "2026-12-18T16:32:00Z"
+    },
+    {
+      "blockLine" : 79,
+      "color" : "green",
+      "createdAt" : "2026-12-18T16:35:00Z",
+      "id" : "sample-ann-03",
+      "note" : "可点击图 2 打开全屏灯箱查看 0.49 权重的具体格子。",
+      "page" : 3,
+      "prefix" : "清晰观察到代词 \"its\" 对",
+      "quote" : "长距离主语 \"law\" 的显著指代关联（权重 0.49）",
+      "suffix" : "。",
+      "updatedAt" : "2026-12-18T16:35:00Z"
+    }
+  ],
+  "documentName" : "Transformer_OCR_Sample.md",
+  "updatedAt" : "2026-12-18T16:35:00Z",
+  "version" : 1
+}

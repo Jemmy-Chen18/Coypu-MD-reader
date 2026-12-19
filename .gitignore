@@ -1,0 +1,15 @@
+# macOS & Xcode build outputs
+.DS_Store
+*.swp
+*~
+.build/
+DerivedData/
+build/
+Payload/
+*.ipa
+*.zip
+CoypuMD.app/
+CoypuMD-iPad/CoypuMD-iPad.swiftpm/.swiftpm/
+CoypuMD-iPad/CoypuMD-iPad.swiftpm/build/
+xcuserdata/
+*.xcuserstate
