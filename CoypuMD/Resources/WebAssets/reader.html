@@ -13,7 +13,10 @@
   <!-- Apple Preview-style Single-Page / Whole-Page Navigation Bar -->
   <nav id="single-page-bar" class="single-page-bar hidden" aria-label="整页翻页导航">
     <button id="sp-prev" class="sp-btn" title="上一页 (←)">‹ 上一页</button>
-    <span id="sp-indicator" class="sp-indicator">第 1 / 1 页</span>
+    <span class="sp-jump-wrap">
+      第 <input id="sp-page-input" class="sp-page-input" type="number" min="1" value="1" aria-label="跳转页码" /> / <span id="sp-total">1</span> 页
+    </span>
+    <span id="sp-indicator" class="sp-indicator-sr">第 1 / 1 页</span>
     <button id="sp-next" class="sp-btn" title="下一页 (→)">下一页 ›</button>
     <span class="sp-divider"></span>
     <button id="sp-fit-toggle" class="sp-btn sp-fit-btn" title="切换自动缩放适应整页 / 100% 原比例">适应整页</button>

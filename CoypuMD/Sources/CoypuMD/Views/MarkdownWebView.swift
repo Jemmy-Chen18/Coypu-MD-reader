@@ -131,6 +131,7 @@ struct MarkdownWebView: NSViewRepresentable {
         private var lastPushedSettings: ReaderSettings?
         private var lastPushedAnnotationsJSON: String = ""
         private var lastPushedAssetToken: Int = -1
+        private var bridgePayloadSeq: Int = 0
         private var renderDebounceWorkItem: DispatchWorkItem?
 
         init(workspace: WorkspaceManager) {
@@ -219,7 +220,15 @@ struct MarkdownWebView: NSViewRepresentable {
                 return
             }
 
-            // Ensure single-page view temporarily exposes all pages cleanly before pagination
+            // Ensure all progressively-loaded sections of large textbooks are hydrated before PDF pagination
+            wv.evaluateJavaScript("window.CoypuReader && window.CoypuReader.hydrateAllSync();") { [weak self] _, _ in
+                Task { @MainActor in
+                    self?.runPDFPrintOperation(webView: wv, destinationURL: destinationURL)
+                }
+            }
+        }
+
+        private func runPDFPrintOperation(webView wv: WKWebView, destinationURL: URL) {
             let printInfo = Self.makeDocumentPrintInfo()
             printInfo.jobDisposition = .save
             printInfo.dictionary()[NSPrintInfo.AttributeKey.jobSavingURL] = destinationURL
@@ -310,7 +319,8 @@ struct MarkdownWebView: NSViewRepresentable {
             let docPath = workspace.currentDocumentURL?.path ?? ""
             let md = workspace.markdownText
             let settings = workspace.settings
-            let annotationsJSON = encodeAnnotationsJSON(workspace.annotations)
+            let annotations = workspace.annotations
+            let annotationsJSON = encodeAnnotationsJSON(annotations)
             let docChanged = docPath != lastPushedDocPath
 
             lastPushedDocPath = docPath
@@ -319,28 +329,35 @@ struct MarkdownWebView: NSViewRepresentable {
             lastPushedAnnotationsJSON = annotationsJSON
             lastPushedAssetToken = workspace.assetReloadToken
 
-            struct RenderPayload: Encodable {
+            struct BridgeEnvelope: Encodable {
                 let markdown: String
                 let documentName: String
                 let documentPath: String
                 let resetScroll: Bool
                 let assetToken: Int
                 let settings: ReaderSettings
+                let annotations: [Annotation]
             }
 
-            let payload = RenderPayload(
+            let envelope = BridgeEnvelope(
                 markdown: md,
                 documentName: workspace.documentTitle,
                 documentPath: docPath,
                 resetScroll: docChanged,
                 assetToken: workspace.assetReloadToken,
-                settings: settings
+                settings: settings,
+                annotations: annotations
             )
 
-            guard let payloadData = try? JSONEncoder().encode(payload),
-                  let payloadJSON = String(data: payloadData, encoding: .utf8) else { return }
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            guard let payloadData = try? encoder.encode(envelope) else { return }
 
-            callJS("window.CoypuReader && window.CoypuReader.renderDocument(\(payloadJSON), \(annotationsJSON));")
+            // Transfer via custom binary scheme (`coypumd://doc-data`) instead of giant JS literal strings
+            // so multi-MB textbooks (e.g. 400+ page calculus books) load instantly without IPC truncation.
+            bridgePayloadSeq += 1
+            schemeHandler?.updateDocumentPayload(payloadData)
+            callJS("window.CoypuReader && window.CoypuReader.loadFromBridge(\(bridgePayloadSeq));")
         }
 
         private func pushSettings(_ settings: ReaderSettings) {

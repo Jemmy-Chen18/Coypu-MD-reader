@@ -21,6 +21,22 @@
 
 ---
 
+## 版本记录
+
+### v1.1.0（当前最新版）
+- **大教材极速完整加载（针对《高等数学》等数百页 OCR 教材深度优化）**：
+  - 改为 `coypumd://doc-data` 二进制流桥接传输，彻底突破 `evaluateJavaScript` 大字符串限制；
+  - 消除扫描器 O(N²) 拷贝瓶颈，增加未闭合 `$$` / `\[` / ` ``` ` 安全护栏（防止单处 OCR 语法残缺吞掉后续数百页）；
+  - 新增 **无显式分页符自动 A4 分页**（按章节标题、公式、表格、图片视觉高度自动分出真实页码 `P.1 ~ P.N`，彻底告别全篇显示 `P.1`）与 **全书即时目录预扫 + 视口优先渐进渲染**。
+- **真正「整页视图」体验优化**：采用外层精确缩放盒 `.single-page-fit-box` + 图片加载完成自动重算缩放比例，完整呈现整页纸张无上下裁切，底部导航栏支持直接输入页码跳转与实时缩放百分比显示。
+- **新增 `\uwave` 及同济《高数》常用宏**：支持波浪下划线 `\uwave{...}`（含中英文及公式内/裸文本）、`\uline`、`\uuline`、`\dashuline`、`\dotuline`、`\sout`、`\arccot`、`\sh`、`\ch`、`\th`、`\tg`、`\ctg`、`\grad`、`\rot` 等。
+- **去除图片下方多余 `image` 字幕**：智能过滤 `![image](...)`、`img`、`figure`、哈希文件名等通用 OCR 占位 `alt`，仅展示真实图注。
+
+### v1.0.0（历史归档版本，Git Tag `v1.0.0`）
+- 首个 macOS + iPadOS 原生开源版本，支持 Apple 风格三栏、离线 KaTeX、复杂 HTML 表格、8 层 OCR 图片解析、侧车批注与多页 PDF 导出。
+
+---
+
 ## 快速开始
 
 ### macOS 版
@@ -30,10 +46,17 @@
    ```
 2. 双击生成的 `CoypuMD.app` 即可运行（首次打开自动加载 `SampleOCR/` 示例文档）。
 
-### iPadOS 版（`CoypuMD-iPad/CoypuMD-iPad.swiftpm`）
-- **方式 1（Mac + Xcode）**：用 Xcode 15/16+ 直接打开 `CoypuMD-iPad/CoypuMD-iPad.swiftpm`，连接 iPad 或选择 iPad 模拟器，按 `⌘R` 运行安装。
-- **方式 2（直接在 iPad 上）**：将 `CoypuMD-iPad.swiftpm` 拷贝到 iCloud 云盘，在 iPad 上用免费的 **Swift Playgrounds** 打开即可直接运行。
-- **方式 3（GitHub Actions 云端自动构建）**：仓库内置 `.github/workflows/build-release.yml`，推送到 GitHub 后自动编译并产出 `CoypuMD-macOS.zip` 与 `CoypuMD-iPad-unsigned.ipa`。
+### iPadOS 独立原生版（`CoypuMD-iPad/` → `CoypuMD-iPad.ipa`）
+本项目已直接打包为**独立原生 iPadOS 应用（不依赖 Swift Playgrounds 等第三方运行器）**：
+- **方式 1（直接下载已构建的独立 `.ipa` 安装包）**：前往本仓库 [Releases](https://github.com/Jemmy-Chen18/Coypu-MD-reader/releases) 或 [Actions](https://github.com/Jemmy-Chen18/Coypu-MD-reader/actions) 下载 `CoypuMD-iPad-v1.1.0.ipa`，通过 Xcode / Sideloadly / AltStore / SideStore / TrollStore 直接安装为 iPad 桌面独立原生 App。
+- **方式 2（本地 Xcode 生成独立工程并直装 iPad）**：
+  ```bash
+  cd CoypuMD-iPad
+  brew install xcodegen
+  xcodegen generate
+  open CoypuMD-iPad.xcodeproj
+  ```
+  在 Xcode 中选择您的签名团队与 iPad 设备，按 `⌘R` 直接安装到 iPad 主屏幕。
 
 ---
 
@@ -42,10 +65,9 @@
 ```text
 .
 ├── CoypuMD/                        # macOS 原生 SwiftUI + AppKit + WebKit 应用源码与打包脚本
-├── CoypuMD-iPad/
-│   └── CoypuMD-iPad.swiftpm/       # iPadOS 原生 Swift App Package（支持 Xcode & Swift Playgrounds）
+├── CoypuMD-iPad/                   # iPadOS 独立原生 App 工程（project.yml + Info.plist + UIKit/SwiftUI 源码）
 ├── SampleOCR/                      # 内置 OCR 多页论文测试样例（含公式、表格、插图与侧车批注）
-├── .github/workflows/              # GitHub Actions 自动构建 macOS .app 与 iPadOS .ipa
+├── .github/workflows/              # GitHub Actions 自动编译发布 macOS .zip 与独立 iPadOS .ipa
 ├── LICENSE                         # MIT License
 └── README.md
 ```

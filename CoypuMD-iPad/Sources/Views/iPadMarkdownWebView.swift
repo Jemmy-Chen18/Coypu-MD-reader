@@ -62,9 +62,6 @@ struct iPadMarkdownWebView: UIViewRepresentable {
     }
 
     static func locateWebAssetsRoot() -> URL {
-        if let modURL = Bundle.module.url(forResource: "WebAssets", withExtension: nil) {
-            return modURL
-        }
         if let mainURL = Bundle.main.url(forResource: "WebAssets", withExtension: nil) {
             return mainURL
         }
@@ -84,6 +81,7 @@ struct iPadMarkdownWebView: UIViewRepresentable {
         private var lastPushedSettings: ReaderSettings?
         private var lastPushedAnnotationsJSON = ""
         private var lastPushedAssetToken = -1
+        private var bridgePayloadSeq = 0
         private var renderDebounce: DispatchWorkItem?
 
         init(workspace: iPadWorkspaceManager) {
@@ -140,6 +138,14 @@ struct iPadMarkdownWebView: UIViewRepresentable {
         private func exportMultiPagePDF(documentTitle: String) {
             guard let wv = webView else { return }
 
+            wv.evaluateJavaScript("window.CoypuReader && window.CoypuReader.hydrateAllSync();") { [weak self] _, _ in
+                Task { @MainActor in
+                    self?.renderPDFDocument(webView: wv, documentTitle: documentTitle)
+                }
+            }
+        }
+
+        private func renderPDFDocument(webView wv: WKWebView, documentTitle: String) {
             let paperRect = CGRect(x: 0, y: 0, width: 595.28, height: 841.89) // A4 at 72 dpi
             let printableRect = paperRect.insetBy(dx: 32, dy: 36)
 
@@ -214,7 +220,8 @@ struct iPadMarkdownWebView: UIViewRepresentable {
             guard isPageReady else { return }
             let docPath = workspace.currentDocumentURL?.path ?? ""
             let docChanged = docPath != lastPushedDocPath
-            let annotationsJSON = encodeAnnotations(workspace.annotations)
+            let annotations = workspace.annotations
+            let annotationsJSON = encodeAnnotations(annotations)
 
             lastPushedDocPath = docPath
             lastPushedMarkdown = workspace.markdownText
@@ -222,25 +229,30 @@ struct iPadMarkdownWebView: UIViewRepresentable {
             lastPushedAnnotationsJSON = annotationsJSON
             lastPushedAssetToken = workspace.assetReloadToken
 
-            struct Payload: Encodable {
+            struct BridgeEnvelope: Encodable {
                 let markdown: String
                 let documentName: String
                 let documentPath: String
                 let resetScroll: Bool
                 let assetToken: Int
                 let settings: ReaderSettings
+                let annotations: [Annotation]
             }
-            let payload = Payload(
+            let envelope = BridgeEnvelope(
                 markdown: workspace.markdownText,
                 documentName: workspace.documentTitle,
                 documentPath: docPath,
                 resetScroll: docChanged,
                 assetToken: workspace.assetReloadToken,
-                settings: workspace.settings
+                settings: workspace.settings,
+                annotations: annotations
             )
-            guard let data = try? JSONEncoder().encode(payload),
-                  let json = String(data: data, encoding: .utf8) else { return }
-            callJS("window.CoypuReader && window.CoypuReader.renderDocument(\(json), \(annotationsJSON));")
+            let enc = JSONEncoder()
+            enc.dateEncodingStrategy = .iso8601
+            guard let data = try? enc.encode(envelope) else { return }
+            bridgePayloadSeq += 1
+            schemeHandler?.updateDocumentPayload(data)
+            callJS("window.CoypuReader && window.CoypuReader.loadFromBridge(\(bridgePayloadSeq));")
         }
 
         private func encodeAnnotations(_ list: [Annotation]) -> String {

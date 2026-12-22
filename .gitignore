@@ -9,7 +9,9 @@ Payload/
 *.ipa
 *.zip
 CoypuMD.app/
-CoypuMD-iPad/CoypuMD-iPad.swiftpm/.swiftpm/
-CoypuMD-iPad/CoypuMD-iPad.swiftpm/build/
+Releases/
+CoypuMD-iPad/*.xcodeproj/
+CoypuMD-iPad/build/
+CoypuMD-iPad/Payload/
 xcuserdata/
 *.xcuserstate

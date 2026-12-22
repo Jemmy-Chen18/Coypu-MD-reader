@@ -95,7 +95,7 @@ final class iPadWorkspaceManager: ObservableObject {
         let docsDir = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
         let sampleDest = docsDir.appendingPathComponent("SampleOCR")
         if !fm.fileExists(atPath: sampleDest.path),
-           let bundledSample = Bundle.module.url(forResource: "SampleOCR", withExtension: nil) {
+           let bundledSample = Bundle.main.url(forResource: "SampleOCR", withExtension: nil) {
             try? fm.copyItem(at: bundledSample, to: sampleDest)
         }
         if fm.fileExists(atPath: sampleDest.path) {

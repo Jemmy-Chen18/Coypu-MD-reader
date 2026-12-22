@@ -289,10 +289,10 @@ body.full-width.mode-continuous .ocr-page {
   width: 100%;
 }
 
-/* Whole-Page / Single-Page Mode (Apple Preview Single-Page Experience) */
+/* Whole-Page / Single-Page Mode (True Apple Preview Single-Page Fit Experience) */
 body.mode-singlePage .reader-root {
   min-height: 100vh;
-  padding: 20px 24px 76px;
+  padding: 18px 24px 78px;
   justify-content: flex-start;
   align-items: center;
   gap: 0;
@@ -304,9 +304,18 @@ body.mode-singlePage.fit-single-page {
 
 body.mode-singlePage.fit-single-page .reader-root {
   height: 100vh;
+  min-height: 100vh;
   overflow: hidden;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 16px 24px 68px;
+  padding: 14px 24px 68px;
+}
+
+body.mode-singlePage .single-page-fit-box {
+  position: relative;
+  flex-shrink: 0;
+  overflow: visible;
 }
 
 body.mode-singlePage .ocr-page {
@@ -317,13 +326,25 @@ body.mode-singlePage .ocr-page {
   border: 1px solid var(--page-border);
   border-radius: 16px;
   box-shadow: var(--page-shadow);
-  padding: 42px 52px 30px;
+  padding: 38px 48px 28px;
   position: relative;
-  transform-origin: top center;
+  transform-origin: top left;
 }
 
 body.mode-singlePage .ocr-page.active-single-page {
   display: block;
+}
+
+body.mode-singlePage.fit-single-page .ocr-page.active-single-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--reader-max-width) + 112px);
+  max-width: none;
+}
+
+body.mode-singlePage.fit-single-page.full-width .ocr-page.active-single-page {
+  width: min(1080px, calc(100vw - 48px));
 }
 
 body.mode-singlePage .ocr-page-header {
@@ -414,14 +435,45 @@ body.mode-singlePage .ocr-page-footer {
   font-weight: 600;
 }
 
-.sp-indicator {
+.sp-indicator-sr {
+  display: none;
+}
+
+.sp-jump-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
-  padding: 0 6px;
-  min-width: 78px;
+  padding: 0 4px;
+}
+
+.sp-page-input {
+  width: 44px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid var(--divider);
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.sp-page-input::-webkit-outer-spin-button,
+.sp-page-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.sp-page-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 
 .sp-divider {
@@ -648,6 +700,60 @@ body.theme-night .hljs-title.function_, body.theme-night .hljs-built_in { color:
 
 .katex .cjk_fallback {
   font-family: var(--reader-font-family);
+}
+
+/* LaTeX ulem wavy / dashed / dotted underlines (\uwave, \dashuline, \dotuline, \sout) */
+.coypu-uwave {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 4px;
+}
+
+.coypu-uwave::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background-color: currentColor;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4' viewBox='0 0 8 4'%3E%3Cpath d='M0 2.6 Q 2 0.2, 4 2.2 T 8 2.2' fill='none' stroke='%23000' stroke-width='1.15' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4' viewBox='0 0 8 4'%3E%3Cpath d='M0 2.6 Q 2 0.2, 4 2.2 T 8 2.2' fill='none' stroke='%23000' stroke-width='1.15' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: 8px 4px;
+  mask-size: 8px 4px;
+  pointer-events: none;
+}
+
+.coypu-dashuline {
+  display: inline-block;
+  border-bottom: 1.25px dashed currentColor;
+  padding-bottom: 2px;
+}
+
+.coypu-dotuline {
+  display: inline-block;
+  border-bottom: 1.4px dotted currentColor;
+  padding-bottom: 2px;
+}
+
+.coypu-sout {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.2px;
+}
+
+/* Progressive unhydrated page placeholder for ultra-large textbooks */
+.ocr-page.page-pending {
+  min-height: 420px;
+}
+
+.page-pending-hint {
+  padding: 56px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  user-select: none;
 }
 
 .math-hover-bar {
@@ -1264,11 +1370,19 @@ mark.coypu-highlight.flash-highlight {
     display: block !important;
   }
 
+  .single-page-fit-box {
+    width: auto !important;
+    height: auto !important;
+    position: static !important;
+  }
+
   .ocr-page,
   body.mode-paged .ocr-page,
   body.mode-singlePage .ocr-page,
+  body.mode-singlePage.fit-single-page .ocr-page.active-single-page,
   body.mode-continuous .ocr-page {
     display: block !important;
+    position: static !important;
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
