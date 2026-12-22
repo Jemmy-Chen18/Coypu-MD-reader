@@ -19,8 +19,6 @@ targets:
       - path: Resources/SampleOCR
         type: folder
         buildPhase: resources
-    info:
-      path: Info.plist
     settings:
       base:
         PRODUCT_NAME: "Coypu MD"

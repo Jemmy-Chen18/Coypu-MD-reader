@@ -10,7 +10,6 @@ Payload/
 *.zip
 CoypuMD.app/
 Releases/
-CoypuMD-iPad/*.xcodeproj/
 CoypuMD-iPad/build/
 CoypuMD-iPad/Payload/
 xcuserdata/

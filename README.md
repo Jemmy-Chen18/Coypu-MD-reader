@@ -49,14 +49,11 @@
 ### iPadOS 独立原生版（`CoypuMD-iPad/` → `CoypuMD-iPad.ipa`）
 本项目已直接打包为**独立原生 iPadOS 应用（不依赖 Swift Playgrounds 等第三方运行器）**：
 - **方式 1（直接下载已构建的独立 `.ipa` 安装包）**：前往本仓库 [Releases](https://github.com/Jemmy-Chen18/Coypu-MD-reader/releases) 或 [Actions](https://github.com/Jemmy-Chen18/Coypu-MD-reader/actions) 下载 `CoypuMD-iPad-v1.1.0.ipa`，通过 Xcode / Sideloadly / AltStore / SideStore / TrollStore 直接安装为 iPad 桌面独立原生 App。
-- **方式 2（本地 Xcode 生成独立工程并直装 iPad）**：
+- **方式 2（本地 Xcode 直接打开独立工程直装 iPad）**：
   ```bash
-  cd CoypuMD-iPad
-  brew install xcodegen
-  xcodegen generate
-  open CoypuMD-iPad.xcodeproj
+  open CoypuMD-iPad/CoypuMD-iPad.xcodeproj
   ```
-  在 Xcode 中选择您的签名团队与 iPad 设备，按 `⌘R` 直接安装到 iPad 主屏幕。
+  在 Xcode 中选择您的签名团队与 iPad 设备，按 `⌘R` 直接安装到 iPad 主屏幕（如需修改工程配置，可在 `CoypuMD-iPad/` 内编辑 `project.yml` 后运行 `xcodegen generate`）。
 
 ---
 

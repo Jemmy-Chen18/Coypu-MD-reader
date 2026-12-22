@@ -26,13 +26,6 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent CoypuMD.app CoypuMD-macOS.zip
           ls -lh CoypuMD-macOS.zip
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Standalone Native iPadOS Xcode Project
-        working-directory: CoypuMD-iPad
-        run: xcodegen generate
-
       - name: Build Standalone iPadOS App Bundle (Release, arm64)
         working-directory: CoypuMD-iPad
         run: |
